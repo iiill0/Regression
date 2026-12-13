@@ -78,13 +78,13 @@ textarea{width:100%;border:0;border-radius:14px;background:var(--soft);padding:1
 width:760px;transform-origin:0 0;background:var(--pn);color:var(--tx);border-radius:24px;overflow:hidden;font:16px/1.65 var(--f);word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 18px 40px rgba(10,24,22,.18);position:relative}
 .cd *{box-sizing:border-box}
 .cv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:30px;align-items:center;padding:34px 36px;background:var(--deep);color:var(--cr)}
-.clk{width:164px;height:164px}.clock{display:block;width:164px;height:164px}
+.clk{width:136px;height:136px}.clock{display:block;width:136px;height:136px}
 .clock .hm{transform-origin:60px 60px;animation:back 2.4s cubic-bezier(.2,.7,.2,1) both}
 .clock .hh{transform-origin:60px 60px;animation:back2 2.4s cubic-bezier(.2,.7,.2,1) both}
 @keyframes back{from{transform:rotate(1440deg)}to{transform:rotate(0)}}
 @keyframes back2{from{transform:rotate(120deg)}to{transform:rotate(0)}}
 .cv small{display:block;color:var(--cr2);font-size:14px}
-.cv h3{margin:4px 0 10px;font:800 46px/1.12 var(--s);letter-spacing:-.02em}
+.cv h3{margin:4px 0 12px;font:800 40px/1.2 var(--s);letter-spacing:-.02em;white-space:nowrap}
 .cv h3 b{color:#ff8c75;font-weight:800;font-variant-numeric:tabular-nums}
 .span{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
 .span span{background:rgba(255,255,255,.09);border-radius:999px;padding:4px 13px}
@@ -155,7 +155,19 @@ width:760px;transform-origin:0 0;background:var(--pn);color:var(--tx);border-rad
 .dlg .pv{overflow:auto;border-radius:12px;background:var(--soft);padding:10px;flex:1;min-height:0;text-align:center}
 .dlg img{display:block;width:100%;height:auto;border-radius:14px}
 .dlg h3{margin:0;font-size:17px}
-.dlg .acts{margin:0}
+.dlg .acts{margin:0}.dlg a.btn{text-decoration:none}
+.dlg .box.w2{width:min(100%,600px)}
+.dlg .pv.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.dlg figure{margin:0}.dlg figcaption{font-size:12px;font-weight:700;color:var(--mu);margin:0 0 6px;text-align:left}
+.dlg .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
+.dlg .seg button{flex:1;min-height:36px;border:0;border-radius:9px;background:none;color:var(--mu);font:600 14px var(--f);cursor:pointer}
+.dlg .seg button[aria-pressed=true]{background:var(--pn);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.dlg .seg[hidden]{display:none}
+.p1f{display:flex;justify-content:space-between;align-items:center;padding:14px 36px 18px;border-top:1px dashed var(--ln);color:var(--tm);font-size:13px}
+.p1f b{color:var(--ac);font-weight:700}
+.snap .p2 .jr{border-top:0}
+.p2t{display:flex;justify-content:space-between;margin:0 0 18px;padding-bottom:12px;border-bottom:1px dashed var(--ln);color:var(--tm);font-size:13px}
+.snap .p2 .jr{padding-top:28px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--pn);padding:10px 18px;border-radius:999px;font-size:14px;z-index:80;pointer-events:none;transition:.25s;max-width:calc(100% - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -219,7 +231,7 @@ width:760px;transform-origin:0 0;background:var(--pn);color:var(--tx);border-rad
   <div class="fit" id="fit">
   <article class="cd" id="cd">
     <header class="cv">
-      <div class="clk"><svg class="clock" viewBox="0 0 120 120" width="164" height="164" aria-hidden="true">
+      <div class="clk"><svg class="clock" viewBox="0 0 120 120" width="136" height="136" aria-hidden="true">
         <circle cx="60" cy="60" r="56" fill="#fbfcf9"/><circle cx="60" cy="60" r="56" fill="none" stroke="#7cc2bb" stroke-width="3"/>
         <g id="ticks"></g>
         <path d="M60 18a42 42 0 0 0-36 20" fill="none" stroke="#ff7a63" stroke-width="2.4" stroke-linecap="round"/><path d="M20 30l3 9 8-4" fill="none" stroke="#ff7a63" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -258,9 +270,10 @@ width:760px;transform-origin:0 0;background:var(--pn);color:var(--tx);border-rad
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-h" hidden>
   <div class="box">
     <h3 id="dlg-h">카드 이미지</h3>
-    <div class="pv"><img id="dlg-img" alt="회귀 일지 카드 이미지"></div>
-    <p class="note" id="dlg-note">저장 버튼이 안 되면 이미지를 길게 눌러(PC는 우클릭) 저장해 주세요.</p>
-    <div class="acts"><button type="button" class="btn ac" id="dlg-save" hidden><span class="lbl">기기에 저장</span></button><a class="btn ac" id="dlg-dl" download hidden><span class="lbl">이미지 저장</span></a><button type="button" class="btn" id="dlg-x">닫기</button></div>
+    <div class="seg" id="dlg-mode" role="group" aria-label="나눠 저장하기"><button type="button" data-m="1" aria-pressed="false">한 장으로</button><button type="button" data-m="2" aria-pressed="true">두 장으로 나누기</button></div>
+    <div class="pv" id="dlg-pv"></div>
+    <p class="note" id="dlg-note"></p>
+    <div class="acts"><span id="dlg-btns" style="display:contents"></span><button type="button" class="btn" id="dlg-x">닫기</button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -490,8 +503,9 @@ function show(anim) {
   const cd = $('cd'); if (anim) replay(); else cd.classList.add('still');
   const pc = esc(r.pc);
   $('m-kicker').textContent = showSample ? '예시 · 가상의 NPC 진서하가 PC 하윤을 위해 시간을 되돌린 기록' : (r.name ? r.name + josa(r.name, '이', '가') + ' ' : '') + r.pc + josa(r.pc, '을', '를') + ' 위해 되돌린 기록';
-  $('m-title').innerHTML = r.now != null ? pc + josa(r.pc, '을', '를') + ' 위한<br><b id="cnt">0</b>번째 회차' : '<b>' + pc + '</b>' + josa(r.pc, '을', '를') + ' 위한 회차들';
+  $('m-title').innerHTML = r.now != null ? pc + josa(r.pc, '을', '를') + ' 위한 <b id="cnt">0</b>번째 회차' : '<b>' + pc + '</b>' + josa(r.pc, '을', '를') + ' 위한 회차들';
   $('m-span').innerHTML = (r.from || r.to) ? (r.from ? '<span>' + esc(r.from) + '</span>' : '') + '<i>에서</i>' + (r.to ? '<span>' + esc(r.to) + '</span>' : '<span>…</span>') + '<i>까지, 매번</i>' : '';
+  { const h = $('m-title'), n = $('cnt'); if (n) n.textContent = fmt(r.now); h.style.fontSize = ''; let f = 40; while (h.scrollWidth > h.clientWidth + 1 && f > 22) { f -= 2; h.style.fontSize = f + 'px'; } if (n) n.textContent = '0'; }
   if (r.now != null) countUp(r.now, anim);
 
   $('s-tally').hidden = r.now == null || r.now < 2;
@@ -608,15 +622,15 @@ $('btn-wipe').addEventListener('click', function () {
 ['o-why', 'o-count', 'o-loops', 'o-mood', 'o-len'].forEach(id => $(id).addEventListener('change', readOpts));
 
 /* ---------- PNG 저장 ---------- */
-let h2cP = null, pngBlob = null, pngUrl = '';
+let h2cP = null;
 function loadH2C() {
   if (window.html2canvas) return Promise.resolve();
   if (!h2cP) h2cP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; s.onload = res; s.onerror = () => { h2cP = null; rej(new Error('load')); }; document.head.appendChild(s); });
   return h2cP;
 }
-async function makePng() {
+async function makePng(mode) {
   await loadH2C(); try { await document.fonts.ready; } catch (e) {}
-  const r = now().r;
+  const r = now().r, who = r.name || r.pc || '', at = r.now != null ? r.now + '번째 회차' : '';
   const canvas = await window.html2canvas($('cd'), { scale: 3, backgroundColor: null, logging: false, windowWidth: 1280, useCORS: true,
     onclone: doc => {
       doc.documentElement.classList.add('snap');
@@ -625,6 +639,20 @@ async function makePng() {
       const n = doc.getElementById('cnt'); if (n && r.now != null) n.textContent = fmt(r.now);
       const lv = document.querySelectorAll('#secs .sct'), cl = doc.querySelectorAll('#secs .sct');
       lv.forEach((b, i) => { if (b.classList.contains('on') || !cl[i]) return; const sp = b.querySelector('span'), w = sp.offsetWidth, h = sp.offsetHeight, img = doc.createElement('img'); img.src = blurImg(sp); img.style.cssText = 'display:block;width:' + w + 'px;height:' + h + 'px'; cl[i].querySelector('span').replaceWith(img); });
+      const hide = id => { const e = doc.getElementById(id); if (e) e.style.display = 'none'; };
+      if (mode === 'p1') {
+        hide('s-page'); hide('after');
+        const ft = doc.createElement('div'); ft.className = 'p1f';
+        ft.innerHTML = '<span>회귀 일지 · 1 / 2</span><b>다음 장에 일지 마지막 장이 이어져요 →</b>'; c.appendChild(ft);
+      } else if (mode === 'p2') {
+        c.classList.add('p2'); c.querySelector('.cv').style.display = 'none'; hide('s-tally'); hide('s-loops'); hide('s-two');
+        const pg = doc.getElementById('s-page'), h4 = pg.querySelector('h4'); 
+        const hd = doc.createElement('div'); hd.className = 'p2t';
+        hd.innerHTML = '<span></span><span>회귀 일지 · 2 / 2</span>';
+        hd.firstChild.textContent = doc.getElementById('m-title').textContent.replace(/\s+/g, ' ').trim();
+        pg.insertBefore(hd, pg.firstChild);
+        if (doc.getElementById('after').hidden) pg.style.paddingBottom = '30px';
+      }
     } });
   return new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
 }
@@ -646,10 +674,10 @@ function blurImg(el) {
   offs.forEach(([dx, dy]) => lines.forEach((t, i) => x.fillText(t, dx, i * lh + lh / 2 + dy)));
   return c.toDataURL('image/png');
 }
-const fname = () => { const r = now().r; return ('회귀일지_' + (r.name || r.pc || '기록') + (r.now != null ? '_' + r.now + '회차' : '') + '.png').replace(/[\\/:*?"<>|\s]+/g, '_'); };
-async function saveBlob(btn) {
+const fname = (sfx) => { const r = now().r; return ('회귀일지_' + (r.name || r.pc || '기록') + (r.now != null ? '_' + r.now + '회차' : '') + (sfx || '') + '.png').replace(/[\\/:*?"<>|\s]+/g, '_'); };
+async function saveBlob(blob, name) {
   if (!S.dl) return false;
-  try { await S.dl.save({ filename: fname(), data: pngBlob }); toast('PNG를 저장했어요'); return true; }
+  try { await S.dl.save({ filename: name, data: blob }); toast('PNG를 저장했어요'); return true; }
   catch (e) {
     const c = e && e.code;
     if (c === 'declined') { toast('저장을 취소했어요'); return true; }
@@ -659,18 +687,52 @@ async function saveBlob(btn) {
     return false;
   }
 }
-$('btn-png').addEventListener('click', async function () {
-  const btn = this, l = btn.querySelector('.lbl'); btn.disabled = true; l.textContent = '이미지 만드는 중…';
+/* shots: 'all' = 한 장, 'p1'+'p2' = 두 장 */
+let shots = {}, dlgMode = '2', pref = load('rg.split', '2'), pngBusy = false;
+const shotUrl = k => shots[k].url;
+async function getShot(k) {
+  if (!shots[k]) { const b = await makePng(k); shots[k] = { blob: b, url: URL.createObjectURL(b) }; }
+  return shots[k];
+}
+function clearShots() { Object.values(shots).forEach(x => URL.revokeObjectURL(x.url)); shots = {}; }
+function renderDlg() {
+  const two = dlgMode === '2', keys = two ? ['p1', 'p2'] : ['all'], pv = $('dlg-pv'), bt = $('dlg-btns');
+  $('dlg').querySelector('.box').classList.toggle('w2', two);
+  pv.className = 'pv' + (two ? ' two' : ''); pv.innerHTML = ''; bt.innerHTML = '';
+  $('dlg-mode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === dlgMode)));
+  keys.forEach((k, i) => {
+    const fg = document.createElement('figure');
+    if (two) { const cap = document.createElement('figcaption'); cap.textContent = i ? '2장 · 일지 마지막 장' : '1장 · 회차 기록'; fg.appendChild(cap); }
+    const im = document.createElement('img'); im.src = shotUrl(k); im.alt = two ? '회귀 일지 카드 ' + (i + 1) + '장' : '회귀 일지 카드 이미지'; fg.appendChild(im); pv.appendChild(fg);
+    const label = two ? (i + 1) + '장 저장' : (S.dl ? '기기에 저장' : '이미지 저장'), name = fname(two ? '_' + (i + 1) : '');
+    let el;
+    if (S.dl) {
+      el = document.createElement('button'); el.type = 'button';
+      el.addEventListener('click', async () => { const ok = await saveBlob(shots[k].blob, name); if (!ok) renderDlg(); });
+    } else { el = document.createElement('a'); el.href = shotUrl(k); el.download = name; }
+    el.className = 'btn ac'; el.innerHTML = '<span class="lbl"></span>'; el.querySelector('.lbl').textContent = label; bt.appendChild(el);
+  });
+  $('dlg-note').textContent = (S.dl ? '저장 버튼이 안 되면' : '저장이 안 되면') + ' 이미지를 길게 눌러(PC는 우클릭) 저장해 주세요.';
+}
+async function openDlg(mode) {
+  const btn = $('btn-png'), l = btn.querySelector('.lbl');
+  if (pngBusy) return; pngBusy = true; btn.disabled = true; l.textContent = '이미지 만드는 중…';
+  $('dlg-mode').querySelectorAll('button').forEach(b => b.disabled = true);
   try {
-    pngBlob = await makePng();
-    if (pngUrl) URL.revokeObjectURL(pngUrl); pngUrl = URL.createObjectURL(pngBlob);
-    $('dlg-img').src = pngUrl; $('dlg-save').hidden = !S.dl; $('dlg-dl').hidden = !!S.dl; if (!S.dl) { $('dlg-dl').href = pngUrl; $('dlg-dl').download = fname(); }
-    $('dlg-note').textContent = S.dl ? '저장 버튼이 안 되면 이미지를 길게 눌러(PC는 우클릭) 저장해 주세요.' : '저장이 안 되면 이미지를 길게 눌러(PC는 우클릭) 저장해 주세요.';
-    $('dlg').hidden = false; $('dlg-save').hidden ? $('dlg-x').focus() : $('dlg-save').focus();
+    const keys = mode === '2' ? ['p1', 'p2'] : ['all'];
+    for (const k of keys) await getShot(k);
+    dlgMode = mode; renderDlg();
+    if ($('dlg').hidden) { $('dlg').hidden = false; ($('dlg-btns').firstChild || $('dlg-x')).focus(); }
   } catch (e) { toast('이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.', 3200); }
-  btn.disabled = false; l.textContent = 'PNG로 저장';
+  $('dlg-mode').querySelectorAll('button').forEach(b => b.disabled = false);
+  pngBusy = false; btn.disabled = false; l.textContent = 'PNG로 저장';
+}
+$('btn-png').addEventListener('click', () => {
+  clearShots(); const hasJr = !!now().r.jr;
+  $('dlg-mode').hidden = !hasJr;
+  openDlg(hasJr ? pref : '1');
 });
-$('dlg-save').addEventListener('click', async () => { const ok = await saveBlob(); if (!ok) { $('dlg-save').hidden = true; $('dlg-note').textContent = '이미지를 길게 눌러(PC는 우클릭) 저장해 주세요.'; } });
+$('dlg-mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.m !== dlgMode) { pref = b.dataset.m; save('rg.split', pref); openDlg(pref); } });
 const closeDlg = () => { $('dlg').hidden = true; $('btn-png').focus(); };
 $('dlg-x').addEventListener('click', closeDlg);
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) closeDlg(); });
