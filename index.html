@@ -26,7 +26,6 @@ button,input,textarea,select{font:inherit;color:inherit}
 .head h1{margin:0;font:800 32px/1.1 var(--s);letter-spacing:-.02em}
 .head p{margin:4px 0 0;color:var(--mu);font-size:15px}
 .head .tools{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.band{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mu)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--soft);font-weight:600;font-size:15px;cursor:pointer;color:var(--ink)}
 .btn.main{background:var(--ink);color:var(--pn)}.btn.ac{background:var(--ac);color:var(--act)}
 .btn.ghost{background:transparent;color:var(--mu)}.btn.sm{min-height:40px;padding:0 15px;font-size:14px}
@@ -34,7 +33,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .btn[disabled]{opacity:.55;cursor:progress}
 
 .layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start;padding-bottom:56px}
-@media(max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
+@media(max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}.emp{display:none!important}}
 .card{background:var(--pn);border-radius:24px;padding:24px}
 .side .step{padding:18px 0;border-top:1px solid var(--ln)}
 .side .step:first-of-type{border-top:0;padding-top:4px}
@@ -149,6 +148,20 @@ width:760px;transform-origin:0 0;background:var(--pn);color:var(--tx);border-rad
 .cd.still *,.snap .cd *{animation:none!important;transition:none!important}
 .snap .ui{display:none!important}.snap .sct{padding-right:14px}
 
+.emp{width:min(100%,760px);min-height:560px;border-radius:24px;background:#1f3533;color:#e8efec;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 32px;gap:6px}
+.emp .eclk{display:block;margin-bottom:22px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.25))}
+.emp .em{transform-origin:60px 60px;animation:espin 3s linear infinite}
+.emp .eh{transform-origin:60px 60px;animation:espin 36s linear infinite}
+.emp .arc{transform-origin:60px 60px;animation:espin 6s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes espin{to{transform:rotate(-360deg)}}
+.emp small{color:#93b3ad;font-size:14px;letter-spacing:.08em}
+.emp h3{margin:0;font-size:28px;font-weight:800;letter-spacing:-.01em}
+.emp p{margin:8px 0 0;color:#b9ccc7;font-size:15px;line-height:1.7}
+.emp p b{color:#ff8c75}
+.emp ol{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;margin:22px 0 0;padding:0}
+.emp li{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(255,255,255,.08);font-size:14px}
+.emp li i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#7cc2bb;color:#1f3533;font:700 13px var(--f)}
+
 /* png dialog */
 .dlg{position:fixed;inset:0;z-index:70;background:rgba(8,16,15,.66);display:flex;align-items:center;justify-content:center;padding:16px}
 .dlg .box{background:var(--pn);border-radius:20px;padding:18px;width:min(100%,440px);max-height:calc(100vh - 32px);display:flex;flex-direction:column;gap:12px}
@@ -181,8 +194,6 @@ width:760px;transform-origin:0 0;background:var(--pn);color:var(--tx);border-rad
     <p>PC(유저)를 위해 같은 시간을 되돌리는 NPC(캐릭터)의 수첩 · 회귀물 OOC</p>
   </div>
   <div class="tools">
-    <div class="band" id="band" hidden><span>예시 기록이에요</span><button type="button" class="btn sm main" id="btn-mine">내 기록 보기</button></div>
-    <button type="button" class="btn sm ghost" id="btn-sample" hidden>예시 보기</button>
     <button type="button" class="btn sm ghost" id="btn-wipe" hidden>모두 지우기</button>
   </div>
 </header>
@@ -228,6 +239,20 @@ width:760px;transform-origin:0 0;background:var(--pn);color:var(--tx);border-rad
 
  <main class="res" aria-label="회귀 일지">
   <div class="hist" id="hist" role="group" aria-label="받은 기록 목록" hidden></div>
+  <section class="emp" id="empty" aria-label="아직 기록 없음" hidden>
+    <svg class="eclk" viewBox="0 0 120 120" width="220" height="220" aria-hidden="true">
+      <circle cx="60" cy="60" r="56" fill="#fbfcf9"/><circle cx="60" cy="60" r="56" fill="none" stroke="#7cc2bb" stroke-width="3"/>
+      <g id="eticks"></g>
+      <g class="arc"><path d="M60 10a50 50 0 0 0-43 25" fill="none" stroke="#ff7a63" stroke-width="2.4" stroke-linecap="round"/><path d="M13 27l4 9 8-4" fill="none" stroke="#ff7a63" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <path class="eh" d="M60 60V36" stroke="#1d2827" stroke-width="4.5" stroke-linecap="round"/>
+      <path class="em" d="M60 60V20" stroke="#1d2827" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="60" cy="60" r="4.5" fill="#c63f2c"/>
+    </svg>
+    <small>회귀 일지</small>
+    <h3>아직 되감은 시간이 없어요</h3>
+    <p>OOC를 복사해 캐릭터에게 보내고, 받은 답을 붙여 넣은 뒤<br><b>시간 되감기</b>를 누르면 여기에 수첩이 펼쳐져요.</p>
+    <ol><li><i>1</i>옵션 고르기</li><li><i>2</i>OOC 복사</li><li><i>3</i>답 붙여 넣기</li></ol>
+  </section>
   <div class="fit" id="fit">
   <article class="cd" id="cd">
     <header class="cv">
@@ -256,7 +281,7 @@ width:760px;transform-origin:0 0;background:var(--pn);color:var(--tx);border-rad
     <blockquote class="after" id="after" hidden><small>몇 번을 돌아와도 하지 못한 말</small><q id="after-q"></q><span class="sg" id="after-s"></span></blockquote>
   </article>
   </div>
-  <div class="ract">
+  <div class="ract" id="ract">
     <button type="button" class="btn ac" id="btn-png"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">PNG로 저장</span></button>
     <button type="button" class="btn sm" id="btn-zoom" hidden>크게 보기</button>
     <button type="button" class="btn sm" id="btn-again">다시 되감기</button>
@@ -290,7 +315,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const reduced = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fmt = n => Number(n).toLocaleString('ko-KR');
 
-$('ticks').innerHTML = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, r1 = i % 3 ? 48 : 44; return '<line x1="' + (60 + Math.sin(a) * r1).toFixed(1) + '" y1="' + (60 - Math.cos(a) * r1).toFixed(1) + '" x2="' + (60 + Math.sin(a) * 52).toFixed(1) + '" y2="' + (60 - Math.cos(a) * 52).toFixed(1) + '" stroke="#1d2827" stroke-width="' + (i % 3 ? 1.5 : 3) + '"/>'; }).join('');
+$('eticks').innerHTML = $('ticks').innerHTML = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, r1 = i % 3 ? 48 : 44; return '<line x1="' + (60 + Math.sin(a) * r1).toFixed(1) + '" y1="' + (60 - Math.cos(a) * r1).toFixed(1) + '" x2="' + (60 + Math.sin(a) * 52).toFixed(1) + '" y2="' + (60 - Math.cos(a) * 52).toFixed(1) + '" stroke="#1d2827" stroke-width="' + (i % 3 ? 1.5 : 3) + '"/>'; }).join('');
 
 /* ---------- OOC ---------- */
 let opts = Object.assign({ why: '', count: '', loops: '4', mood: '', len: 'mid' }, load(K.opts, {}));
@@ -464,7 +489,7 @@ async function initCaps() {
 let shownMine = false, shownSig = '';
 
 function renderHist() {
-  $('band').hidden = !showSample || !recs.length; $('btn-sample').hidden = showSample; $('btn-wipe').hidden = !recs.length; $('btn-del').hidden = showSample;
+  $('btn-wipe').hidden = !recs.length; $('btn-del').hidden = showSample;
   const box = $('hist');
   if (showSample || !recs.length) { box.hidden = true; box.innerHTML = ''; return; }
   const c = now(); box.hidden = false;
@@ -500,6 +525,8 @@ function show(anim) {
   const rec = now(), r = rec.r; renderHist();
   if (!showSample) shownMine = true;
   shownSig = rec.id + JSON.stringify(rec);
+  $('empty').hidden = !showSample; $('fit').hidden = showSample; $('ract').hidden = showSample;
+  if (showSample) { applyHand(rec); return; }
   const cd = $('cd'); if (anim) replay(); else cd.classList.add('still');
   const pc = esc(r.pc);
   $('m-kicker').textContent = showSample ? '예시 · 가상의 NPC 진서하가 PC 하윤을 위해 시간을 되돌린 기록' : (r.name ? r.name + josa(r.name, '이', '가') + ' ' : '') + r.pc + josa(r.pc, '을', '를') + ' 위해 되돌린 기록';
@@ -600,8 +627,6 @@ $('btn-go').addEventListener('click', () => {
 });
 $('paste').addEventListener('input', () => save(K.paste, $('paste').value));
 $('btn-clear').addEventListener('click', () => { $('paste').value = ''; save(K.paste, ''); $('notice').hidden = true; $('paste').focus(); });
-$('btn-sample').addEventListener('click', () => { showSample = true; show(true); });
-$('btn-mine').addEventListener('click', () => { showSample = false; show(true); });
 function armed(btn, label, ask, fn) {
   if (btn.dataset.armed !== '1') { btn.dataset.armed = '1'; btn.textContent = ask; setTimeout(() => { btn.dataset.armed = ''; btn.textContent = label; }, 3000); return; }
   btn.dataset.armed = ''; btn.textContent = label; fn();
