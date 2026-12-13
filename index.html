@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>회귀 일지 OOC</title>
+<meta name="claude:search" content="캐릭터 채팅용 회귀물 OOC 변환 사이트. PC(유저)를 위해 같은 시간을 몇십 번씩 되돌리는 NPC(캐릭터)에게 OOC를 보내 회차별 기록, 매번 반복되는 일, PC가 모르는 비밀, 이번 회차 계획, 일지 한 장을 받아 붙여넣으면, 거꾸로 도는 시계와 회차 눈금, 끝마다 빨간 X가 그어진 고정 크기 수첩 카드로 정리돼요. 카드는 PNG 이미지로 저장할 수 있고, 기록은 같은 계정이면 폰과 PC에서 똑같이 보여요. 회귀자의 수첩, 타임루프 일지, 루프물.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Hi+Melody&family=East+Sea+Dokdo&family=Nanum+Brush+Script&family=Poor+Story&family=Gowun+Batang&family=Yeon+Sung&display=swap">
+<style>
+/* IDEA: 회귀자의 낡은 수첩을 펼친 760px 고정 카드로. 먹빛 청록 표지, 거꾸로 도는 시계, 누런 속지, 끝마다 주홍 X. 카드 색은 테마와 무관하게 고정(이미지 저장과 폰·PC가 똑같이 보이도록). */
+:root{color-scheme:light dark;
+--bg:light-dark(#dfe4df,#0c1312);--pn:light-dark(#fbfcf9,#17201e);--ink:light-dark(#1d2827,#e8efec);--mu:light-dark(#62716b,#93a39d);
+--ln:light-dark(#d4dcd6,#26332f);--soft:light-dark(#eef2ee,#1f2a27);--ac:light-dark(#2f6461,#7cc2bb);--act:light-dark(#fff,#0c1312);
+--f:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--s:"Nanum Myeongjo",serif;--h:"Nanum Pen Script",cursive}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 var(--f);overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(3vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:26px 0 20px}
+.head h1{margin:0;font:800 32px/1.1 var(--s);letter-spacing:-.02em}
+.head p{margin:4px 0 0;color:var(--mu);font-size:15px}
+.head .tools{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.band{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mu)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--soft);font-weight:600;font-size:15px;cursor:pointer;color:var(--ink)}
+.btn.main{background:var(--ink);color:var(--pn)}.btn.ac{background:var(--ac);color:var(--act)}
+.btn.ghost{background:transparent;color:var(--mu)}.btn.sm{min-height:40px;padding:0 15px;font-size:14px}
+.btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn[disabled]{opacity:.55;cursor:progress}
+
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start;padding-bottom:56px}
+@media(max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
+.card{background:var(--pn);border-radius:24px;padding:24px}
+.side .step{padding:18px 0;border-top:1px solid var(--ln)}
+.side .step:first-of-type{border-top:0;padding-top:4px}
+.side h2{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:16px;font-weight:700}
+.num{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--act);font-size:13px;font-weight:700}
+.note{margin:0;font-size:13px;color:var(--mu)}
+.who-line{margin:0 0 12px;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.7}.who-line b{display:inline-block;width:6.5em;color:var(--mu);font-weight:500;font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.field{display:grid;gap:4px;font-size:13px;color:var(--mu)}.field.full{grid-column:1/-1}
+.field select{height:44px;border:0;border-radius:12px;background:var(--soft);padding:0 10px;font-size:16px;color:var(--ink);width:100%}
+.ooc-head{display:flex;align-items:center;gap:10px}.ooc-head h2{margin:0}.ooc-head .btn{margin-left:auto}
+details{margin-top:6px}summary{cursor:pointer;color:var(--mu);font-size:14px;min-height:36px;display:flex;align-items:center}
+textarea{width:100%;border:0;border-radius:14px;background:var(--soft);padding:12px 14px;font-size:16px;line-height:1.55;resize:vertical;color:var(--ink)}
+.ooc-box{font-size:14px;color:var(--mu)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.notice{margin-top:12px;border-radius:14px;padding:12px 14px;font-size:14px;background:light-dark(#f8e5e1,#33201c)}
+.notice.ok{background:var(--soft)}.notice p{margin:0 0 4px}.notice p:last-child{margin:0}
+.notice textarea{margin-top:6px;font-size:13px;background:var(--pn)}
+.sync{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);margin:0}
+.sync i{flex:none;width:8px;height:8px;border-radius:50%;background:#b9a46a}
+.sync.live i{background:#3f9b72}
+
+/* result column */
+.res{display:flex;flex-direction:column;align-items:center;gap:14px}
+.hist{display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none;width:min(100%,760px)}
+.hist button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:0;background:var(--pn);color:var(--mu);font-size:14px;cursor:pointer;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist button[aria-pressed=true]{background:var(--ink);color:var(--pn)}
+.fit{width:760px;max-width:100%;position:relative}
+.fit.zoom{overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+.fit.zoom .cd{box-shadow:none}
+.ract{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(100%,760px)}
+.hands{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.hands>p{grid-column:1/-1;margin:0 0 2px;font-size:13px;font-weight:600;color:var(--mu)}
+.hands>p span{font-weight:400}
+.hands button{min-height:38px;padding:0 4px;border-radius:10px;border:1.5px solid transparent;background:var(--soft);color:var(--ink);cursor:pointer;font-size:16px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hands button[aria-pressed=true]{border-color:var(--ac);color:var(--ac);background:var(--pn)}
+.hands button.auto{font:600 13px var(--f)}
+
+/* ===== fixed 760px notebook card (fixed colours, first-version look) ===== */
+.cd{--pn:#fbfcf9;--tx:#1d2827;--tm:#66756f;--ln:#d9e0db;--ac:#2f6461;--rd:#c63f2c;--pa:#fffdf6;--rl:#e6e0d0;--deep:#1f3533;--bl:#2d4c86;--cr:#e8efec;--cr2:#93b3ad;
+width:760px;transform-origin:0 0;background:var(--pn);color:var(--tx);border-radius:24px;overflow:hidden;font:16px/1.65 var(--f);word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 18px 40px rgba(10,24,22,.18);position:relative}
+.cd *{box-sizing:border-box}
+.cv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:30px;align-items:center;padding:34px 36px;background:var(--deep);color:var(--cr)}
+.clk{width:164px;height:164px}.clock{display:block;width:164px;height:164px}
+.clock .hm{transform-origin:60px 60px;animation:back 2.4s cubic-bezier(.2,.7,.2,1) both}
+.clock .hh{transform-origin:60px 60px;animation:back2 2.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes back{from{transform:rotate(1440deg)}to{transform:rotate(0)}}
+@keyframes back2{from{transform:rotate(120deg)}to{transform:rotate(0)}}
+.cv small{display:block;color:var(--cr2);font-size:14px}
+.cv h3{margin:4px 0 10px;font:800 46px/1.12 var(--s);letter-spacing:-.02em}
+.cv h3 b{color:#ff8c75;font-weight:800;font-variant-numeric:tabular-nums}
+.span{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.span span{background:rgba(255,255,255,.09);border-radius:999px;padding:4px 13px}
+.span i{font-style:normal;color:var(--cr2)}
+.sec{padding:26px 36px;border-top:1px dashed var(--ln)}
+.cv+.sec{border-top:0}
+.sec h4{margin:0 0 14px;font:800 21px/1.3 var(--s)}
+.sec h4 small{font:400 13px var(--f);color:var(--tm);margin-left:8px}
+.tally{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.g5{position:relative;display:flex;gap:4px;height:26px;padding:0 2px}
+.g5 i{display:block;width:2.5px;height:26px;background:#4a5553;border-radius:2px;animation:tk .25s both}
+.g5 s{position:absolute;left:-3px;right:-3px;top:12px;height:2.5px;background:var(--rd);transform:rotate(-24deg);border-radius:2px;animation:tk .25s both}
+.g5 i.now{background:var(--ac);box-shadow:0 0 0 3px rgba(47,100,97,.22)}
+@keyframes tk{from{opacity:0;transform:scaleY(.2)}}
+.tnote{margin:12px 0 0;font-size:14px;color:var(--tm)}.tnote b{color:var(--tx)}
+.loops{list-style:none;margin:0;padding:0}
+.lp{display:grid;grid-template-columns:72px minmax(0,1fr);gap:24px;padding:20px 0;border-top:1px solid var(--rl);animation:up .5s both}
+.lp:first-child{border-top:0;padding-top:4px}
+.lp .no{text-align:right}
+.lp .no b{display:block;font:800 36px/1 var(--s);color:var(--tx);font-variant-numeric:tabular-nums}
+.lp .no small{display:block;margin-top:6px;font-size:12px;color:var(--tm)}
+.lp .no em{display:inline-block;margin-top:8px;font:700 11px/18px var(--f);font-style:normal;color:var(--rd);border:1.5px solid var(--rd);border-radius:99px;padding:0 7px}
+.lp .did{margin:0;font-size:16px;line-height:1.6}
+.lp .end{margin:6px 0 0;font-size:15px;line-height:1.6;color:var(--rd)}
+.lp .end span{text-decoration:line-through;text-decoration-color:rgba(198,63,44,.5)}
+.lp .ls{margin:8px 0 0;font:400 var(--hl)/1.3 var(--hf);color:var(--bl)}
+.lp.cur{border-top:0;margin-top:6px;padding:20px 22px 20px 0;background:#eef5f2;border-radius:16px}
+.lp.cur .no b{color:var(--ac)}
+.lp.cur .no em{color:var(--ac);border-color:var(--ac)}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.plan li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.plan button{flex:none;position:relative;width:24px;height:24px;margin-top:1px;border-radius:6px;border:2px solid var(--ac);background:none;cursor:pointer;padding:0}
+.plan button[aria-pressed=true]::after{content:"";position:absolute;left:6px;top:1px;width:7px;height:13px;border:solid var(--ac);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.plan li span{padding-top:1px}
+.plan button[aria-pressed=true]+span{color:var(--tm)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:32px}
+.reps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.reps li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;font-size:15px}
+.reps li svg{width:18px;height:18px;margin-top:3px}
+.secs{display:grid;gap:10px}
+.sct{position:relative;display:block;text-align:left;border:1px dashed var(--rl);background:var(--pa);border-radius:14px;padding:12px 104px 12px 14px;cursor:pointer;min-height:50px;font-size:15px;line-height:1.55;width:100%;color:var(--tx)}
+.sct span{display:block;filter:blur(5px);user-select:none;transition:filter .4s}
+.sct.on span{filter:none;user-select:auto}
+.sct em{position:absolute;right:12px;top:50%;margin-top:-12px;font-style:normal;font-size:12px;line-height:24px;color:var(--tm);background:var(--pn);padding:0 10px;border-radius:99px}
+.sct.on em{display:none}
+.sct.on{padding-right:14px}
+.jr{padding:26px 36px 8px;border-top:1px dashed var(--ln)}
+.page{position:relative;background:var(--pa) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='34'%3E%3Crect y='33' width='8' height='1' fill='%23e6e0d0'/%3E%3C/svg%3E") repeat;padding:34px 30px 34px 52px;font:400 var(--hs)/34px var(--hf);color:#273042;box-shadow:0 8px 22px rgba(29,40,39,.12)}
+.page::before{content:"";position:absolute;left:36px;top:0;bottom:0;width:1.5px;background:rgba(198,63,44,.45)}
+.page .dt{position:absolute;left:52px;top:6px;font:700 13px/20px var(--f);color:var(--tm)}
+.page p{margin:0}
+.page .sign{text-align:right;font-size:calc(var(--hs) + 2px)}
+.cd{--hf:"Nanum Pen Script",cursive;--hs:26px;--hl:24px}
+.page .ln{animation:ink .6s both}
+@keyframes ink{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.torn{display:block;width:100%;height:12px}
+.after{margin:20px 0 0;padding:30px 36px 32px;background:var(--deep);color:var(--cr)}
+.after small{display:block;color:var(--cr2);font-size:14px;margin-bottom:6px}
+.after q{display:block;font:800 25px/1.45 var(--s);quotes:"“" "”"}
+.after .sg{display:block;margin-top:10px;text-align:right;color:var(--cr2);font-size:14px}
+.cd.still *,.snap .cd *{animation:none!important;transition:none!important}
+.snap .ui{display:none!important}.snap .sct{padding-right:14px}
+
+/* png dialog */
+.dlg{position:fixed;inset:0;z-index:70;background:rgba(8,16,15,.66);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg .box{background:var(--pn);border-radius:20px;padding:18px;width:min(100%,440px);max-height:calc(100vh - 32px);display:flex;flex-direction:column;gap:12px}
+.dlg .pv{overflow:auto;border-radius:12px;background:var(--soft);padding:10px;flex:1;min-height:0;text-align:center}
+.dlg img{display:block;width:100%;height:auto;border-radius:14px}
+.dlg h3{margin:0;font-size:17px}
+.dlg .acts{margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--pn);padding:10px 18px;border-radius:999px;font-size:14px;z-index:80;pointer-events:none;transition:.25s;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="head">
+  <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#14211f"/><circle cx="24" cy="24" r="16" fill="none" stroke="#7cc2bb" stroke-width="1.5" stroke-dasharray="2 4"/><path d="M24 24V12M24 24l-7 5" stroke="#f1ead9" stroke-width="2.6" stroke-linecap="round"/><path d="M38 9l3 6-6.5.5" fill="none" stroke="#ec7a62" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div>
+    <h1>회귀 일지</h1>
+    <p>PC(유저)를 위해 같은 시간을 되돌리는 NPC(캐릭터)의 수첩 · 회귀물 OOC</p>
+  </div>
+  <div class="tools">
+    <div class="band" id="band" hidden><span>예시 기록이에요</span><button type="button" class="btn sm main" id="btn-mine">내 기록 보기</button></div>
+    <button type="button" class="btn sm ghost" id="btn-sample" hidden>예시 보기</button>
+    <button type="button" class="btn sm ghost" id="btn-wipe" hidden>모두 지우기</button>
+  </div>
+</header>
+
+<div class="layout">
+ <aside class="side card">
+  <section class="step" aria-labelledby="h-set">
+    <h2 id="h-set"><span class="num">1</span>회귀 설정</h2>
+    <p class="who-line"><b>회귀하는 사람</b> NPC (캐릭터)<br><b>지키려는 사람</b> PC (유저)</p>
+    <div class="fields">
+      <label class="field full">되돌리는 이유
+        <select id="o-why"><option value="">알아서</option><option>PC를 살리려고</option><option>PC의 마음을 얻으려고</option><option>PC가 떠나지 않게 하려고</option><option>둘이 끝내 갈라서는 결말을 바꾸려고</option></select></label>
+      <label class="field">지금까지 회차
+        <select id="o-count"><option value="">알아서</option><option>열 번 안쪽</option><option>수십 번</option><option>수백 번</option></select></label>
+      <label class="field">기록할 회차
+        <select id="o-loops"><option>3</option><option selected>4</option><option>5</option></select></label>
+      <label class="field">감정의 결
+        <select id="o-mood"><option value="">알아서</option><option>지쳐 가는</option><option>집착하는</option><option>담담한</option><option>다정한</option></select></label>
+      <label class="field">일지 길이
+        <select id="o-len"><option value="short">짧게</option><option value="mid" selected>보통</option><option value="long">길게</option></select></label>
+    </div>
+  </section>
+  <section class="step" aria-labelledby="h-ooc">
+    <div class="ooc-head">
+      <h2 id="h-ooc"><span class="num">2</span>OOC 보내기</h2>
+      <button type="button" class="btn sm main" id="btn-copy"><span class="lbl">복사</span></button>
+    </div>
+    <details><summary>문구 보기</summary><textarea id="ooc-box" class="ooc-box" rows="14" readonly aria-label="OOC 문구"></textarea></details>
+  </section>
+  <section class="step" aria-labelledby="h-paste">
+    <h2 id="h-paste"><span class="num">3</span>받은 답 붙여넣기</h2>
+    <textarea id="paste" rows="6" placeholder="캐릭터가 보낸 답을 통째로 붙여넣어 주세요. 지문이나 대사가 섞여 있어도 괜찮아요." aria-label="받은 답"></textarea>
+    <div class="acts">
+      <button type="button" class="btn ac" id="btn-go">시간 되감기</button>
+      <button type="button" class="btn ghost" id="btn-clear">비우기</button>
+    </div>
+    <div class="hands" id="hands" role="group" aria-label="손글씨 글씨체"></div>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  </section>
+  <p class="sync" id="sync"><i></i><span id="sync-t">이 브라우저에 저장 중</span></p>
+  <p class="note" style="margin-top:8px">크랙·제타·케이브덕·로판AI 등 어디서든 쓸 수 있어요.</p>
+ </aside>
+
+ <main class="res" aria-label="회귀 일지">
+  <div class="hist" id="hist" role="group" aria-label="받은 기록 목록" hidden></div>
+  <div class="fit" id="fit">
+  <article class="cd" id="cd">
+    <header class="cv">
+      <div class="clk"><svg class="clock" viewBox="0 0 120 120" width="164" height="164" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="#fbfcf9"/><circle cx="60" cy="60" r="56" fill="none" stroke="#7cc2bb" stroke-width="3"/>
+        <g id="ticks"></g>
+        <path d="M60 18a42 42 0 0 0-36 20" fill="none" stroke="#ff7a63" stroke-width="2.4" stroke-linecap="round"/><path d="M20 30l3 9 8-4" fill="none" stroke="#ff7a63" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="hh" d="M60 60V34" stroke="#1d2827" stroke-width="4.5" stroke-linecap="round"/>
+        <path class="hm" d="M60 60V18" stroke="#1d2827" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="60" cy="60" r="4.5" fill="#c63f2c"/>
+      </svg></div>
+      <div>
+        <small id="m-kicker"></small>
+        <h3 id="m-title"></h3>
+        <div class="span" id="m-span"></div>
+      </div>
+    </header>
+    <section class="sec" id="s-tally"><h4>지나온 회차 <small>한 줄이 한 번의 끝</small></h4><div class="tally" id="tally" aria-hidden="true"></div><p class="tnote" id="tnote"></p></section>
+    <section class="sec" id="s-loops"><h4>회차 기록 <small>바꾼 것과 끝난 방식</small></h4><ol class="loops" id="loops"></ol></section>
+    <section class="sec two" id="s-two">
+      <div id="s-reps"><h4>매번 똑같은 것 <small>몇 번을 돌아와도</small></h4><ul class="reps" id="reps"></ul></div>
+      <div id="s-secs"><h4>그 사람은 모르는 것 <small class="ui">눌러서 보기</small></h4><div class="secs" id="secs"></div></div>
+    </section>
+    <section class="jr" id="s-page"><h4 style="margin:0 0 14px;font:800 21px/1.3 var(--s)">일지 마지막 장</h4><div class="page" id="page"></div>
+      <svg class="torn" viewBox="0 0 688 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H688V4L674 11 660 5 646 12 631 4 617 10 602 3 588 11 573 5 559 12 544 4 530 10 515 3 501 11 486 5 472 12 457 4 443 10 428 3 414 11 399 5 385 12 370 4 356 10 341 3 327 11 312 5 298 12 283 4 269 10 254 3 240 11 225 5 211 12 196 4 182 10 167 3 153 11 138 5 124 12 109 4 95 10 80 3 66 11 51 5 37 12 22 4 8 10 0 5Z" fill="#fffdf6"/></svg></section>
+    <blockquote class="after" id="after" hidden><small>몇 번을 돌아와도 하지 못한 말</small><q id="after-q"></q><span class="sg" id="after-s"></span></blockquote>
+  </article>
+  </div>
+  <div class="ract">
+    <button type="button" class="btn ac" id="btn-png"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">PNG로 저장</span></button>
+    <button type="button" class="btn sm" id="btn-zoom" hidden>크게 보기</button>
+    <button type="button" class="btn sm" id="btn-again">다시 되감기</button>
+    <button type="button" class="btn sm" id="btn-cpj">일지만 복사</button>
+    <button type="button" class="btn sm" id="btn-cpa">기록 전체 복사</button>
+    <button type="button" class="btn sm ghost" id="btn-del" hidden>이 기록 지우기</button>
+  </div>
+ </main>
+</div>
+</div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-h" hidden>
+  <div class="box">
+    <h3 id="dlg-h">카드 이미지</h3>
+    <div class="pv"><img id="dlg-img" alt="회귀 일지 카드 이미지"></div>
+    <p class="note" id="dlg-note">저장 버튼이 안 되면 이미지를 길게 눌러(PC는 우클릭) 저장해 주세요.</p>
+    <div class="acts"><button type="button" class="btn ac" id="dlg-save" hidden><span class="lbl">기기에 저장</span></button><a class="btn ac" id="dlg-dl" download hidden><span class="lbl">이미지 저장</span></a><button type="button" class="btn" id="dlg-x">닫기</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const K = { opts: 'rg.opts', recs: 'rg.recs', cur: 'rg.cur', paste: 'rg.paste', plan: 'rg.plan' };
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const josa = (w, a, b) => { const c = String(w).replace(/\s*[(\[][^()\[\]]*[)\]]\s*$/, '').trim().slice(-1).charCodeAt(0); if (c < 0xAC00 || c > 0xD7A3) return a + '(' + b + ')'; return (c - 0xAC00) % 28 ? a : b; };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const reduced = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fmt = n => Number(n).toLocaleString('ko-KR');
+
+$('ticks').innerHTML = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, r1 = i % 3 ? 48 : 44; return '<line x1="' + (60 + Math.sin(a) * r1).toFixed(1) + '" y1="' + (60 - Math.cos(a) * r1).toFixed(1) + '" x2="' + (60 + Math.sin(a) * 52).toFixed(1) + '" y2="' + (60 - Math.cos(a) * 52).toFixed(1) + '" stroke="#1d2827" stroke-width="' + (i % 3 ? 1.5 : 3) + '"/>'; }).join('');
+
+/* ---------- OOC ---------- */
+let opts = Object.assign({ why: '', count: '', loops: '4', mood: '', len: 'mid' }, load(K.opts, {}));
+function readOpts() {
+  opts = { why: $('o-why').value, count: $('o-count').value, loops: $('o-loops').value, mood: $('o-mood').value, len: $('o-len').value };
+  save(K.opts, opts); renderOOC();
+}
+const LENTXT = { short: '5~7문장', mid: '10~14문장', long: '18~24문장' };
+function spec(o) {
+  return [
+    'NPC(캐릭터)는 PC(유저) 때문에 같은 시간을 여러 번 되돌려 살고 있는 회귀자임. 회귀를 기억하는 건 NPC뿐이고, PC는 매번 처음 만나는 것처럼 아무것도 기억하지 못함.',
+    '회귀하는 사람은 NPC 한 사람뿐. 다른 인물을 회귀자로 만들지 말 것.',
+    o.why ? '되돌리는 이유: ' + o.why + '.' : '되돌리는 이유는 지금까지의 대화에 맞출 것.',
+    o.count ? '지금까지 회차: ' + o.count + '.' : '',
+    o.mood ? '감정의 결: ' + o.mood + '.' : '감정의 결은 NPC의 성격에 맞출 것.',
+    '지나간 회차 중 기억에 남은 ' + o.loops + '개를 골라 쓰고, 마지막은 바로 지난 회차로. 끝난 방식은 한 문장으로, 자극적인 묘사 없이.',
+    '일지는 NPC의 말투 그대로 ' + LENTXT[o.len] + '. 지금까지 대화에 나온 장소·말·물건을 넣고, 설명하지 말고 NPC가 혼자 쓴 글처럼.'
+  ].filter(Boolean);
+}
+function format(o) {
+  const F = ['〔START〕', '회귀자: NPC의 이름', '지키려는 사람: PC의 이름', '현재 회차: 숫자만 (예: 47)', '돌아가는 날: 회귀하면 눈뜨는 날 (예: 4월 1일 아침)', '끝나는 날: 매번 끝이 오는 날 (예: 12월 31일 자정 직전)', '글씨체: NPC가 손으로 쓴 글씨의 느낌. 단정한 / 또박또박한 / 가늘게 쓴 / 흘려 쓴 / 동글동글한 / 꾹꾹 눌러 쓴 / 붓으로 쓴 / 삐뚤빼뚤한 중 하나'];
+  F.push('회차: 회차 번호 / 그 회차에 NPC가 바꾼 것 / 그 회차가 끝난 방식 / 남은 교훈 한 줄', '(회차 줄은 같은 형식으로 모두 ' + o.loops + '줄. 칸 안에는 / 를 쓰지 말 것)');
+  F.push('반복: 매 회차 똑같이 일어나는 일', '반복: …', 'PC는 모름: NPC가 PC에게 숨기고 있는 것', 'PC는 모름: …', '이번 계획: 이번 회차에 NPC가 하려는 일', '이번 계획: …', '이번 계획: …', '일지:', '(일지 본문을 여러 줄로)', '서명: 일지 끝에 적을 NPC의 이름', '못한 말: 몇 번을 돌아와도 PC에게 하지 못한 말 한 줄', '〔END〕');
+  return F;
+}
+function buildOOC(o) {
+  return ['[OOC: 롤플레이 잠시 중단. 아래 요청에만 답할 것.'].concat(spec(o), ['〔START〕와 〔END〕 사이에 아래 형식으로만 쓸 것. 항목 이름과 콜론(:)은 그대로 둘 것.'], format(o), ['형식 밖의 지문·대사·설명은 쓰지 말 것.]']).join('\n');
+}
+function buildRetry(o) {
+  return ['[OOC: 방금 답은 형식이 맞지 않았음. 롤플레이 말고 아래 형식으로만 다시 쓸 것.'].concat(spec(o).slice(0, 3), format(o), ['항목 이름과 콜론을 지키고, 형식 밖의 말은 쓰지 말 것.]']).join('\n');
+}
+function renderOOC() { $('ooc-box').value = buildOOC(opts); }
+
+/* ---------- 해석 ---------- */
+function cleanup(raw) {
+  let t = String(raw || '').replace(/\r\n?/g, '\n').replace(/[​-‍﻿]/g, '').replace(/[ 　]/g, ' ');
+  t = t.replace(/[〔【〖〘［]/g, '[').replace(/[〕】〗〙］]/g, ']').replace(/：/g, ':').replace(/｜/g, '|').replace(/```[^\n]*/g, '');
+  return t.split('\n').map(s => s.replace(/\s+$/, '').replace(/^\s*>+\s?/, '').replace(/^\s*#{1,6}\s+/, '').replace(/\*\*|__|~~/g, '')).join('\n').trim();
+}
+function between(t) {
+  const s = t.match(/\[\s*START\s*\]/i);
+  if (!s) return { text: t, m: 'none' };
+  const rest = t.slice(s.index + s[0].length), e = rest.match(/\[\s*END\s*\]/i);
+  return { text: e ? rest.slice(0, e.index) : rest, m: e ? 'both' : 'start' };
+}
+const KEYS = { '회귀자': 'name', '이름': 'name', '지키려는사람': 'pc', '그사람': 'pc', '지키는사람': 'pc', '현재회차': 'now', '회차수': 'now', '지금회차': 'now', '이번회차': 'now',
+  '돌아가는날': 'from', '눈뜨는날': 'from', '시작': 'from', '끝나는날': 'to', '글씨체': 'hand', '글씨': 'hand', '필체': 'hand', '손글씨': 'hand', '끝': 'to', '기한': 'to',
+  '회차': 'loop', '회차기록': 'loop', '반복': 'rep', '반복되는것': 'rep', '매번': 'rep', 'PC는모름': 'sec', '그사람은모름': 'sec', '비밀': 'sec', '모르는것': 'sec',
+  '이번계획': 'plan', '계획': 'plan', '일지': 'jr', '일지마지막장': 'jr', '서명': 'sign', '못한말': 'last', '하지못한말': 'last', '끝내못한말': 'last' };
+const HANDS = [
+  { k: 'tidy', sh: '단정', ko: '단정한', ff: '"Gowun Batang",serif', js: 19, ls: 19, re: /단정|정갈|단아|반듯/ },
+  { k: 'block', sh: '또박또박', ko: '또박또박한', ff: '"Yeon Sung",cursive', js: 22, ls: 22, re: /또박|깔끔|각진|정자/ },
+  { k: 'neat', sh: '가늘게', ko: '가늘게 쓴', ff: '"Hi Melody",cursive', js: 23, ls: 23, re: /가늘|얇|여린|가녀/ },
+  { k: 'pen', sh: '흘려 쓴', ko: '흘려 쓴', ff: '"Nanum Pen Script",cursive', js: 26, ls: 24, re: /흘려|흘림|날림|흘겨|휘갈/ },
+  { k: 'round', sh: '동글동글', ko: '동글동글한', ff: 'Gaegu,cursive', js: 21, ls: 20, re: /동글|둥글|귀여|몽글/ },
+  { k: 'rough', sh: '꾹꾹', ko: '꾹꾹 눌러 쓴', ff: '"East Sea Dokdo",cursive', js: 27, ls: 26, re: /꾹꾹|눌러|거친|거칠|힘있|힘 있/ },
+  { k: 'brush', sh: '붓글씨', ko: '붓으로 쓴', ff: '"Nanum Brush Script",cursive', js: 26, ls: 25, re: /붓|서예|먹/ },
+  { k: 'clumsy', sh: '삐뚤빼뚤', ko: '삐뚤빼뚤한', ff: '"Poor Story",cursive', js: 21, ls: 20, re: /삐뚤|비뚤|서툰|서투|어설/ }
+];
+const handKey = v => { const t = String(v || ''); const h = HANDS.find(x => x.re.test(t)); return h ? h.k : ''; };
+const handOf = k => HANDS.find(x => x.k === k) || HANDS.find(x => x.k === 'pen');
+const KEY_RE = /^\s*(?:[-•·▶>]\s*)?\[?\s*([^:\]\n]{1,12}?)\s*\]?\s*:\s*(.*)$/;
+const PAIRS = [['"', '"'], ["'", "'"], ['“', '”'], ['‘', '’'], ['『', '』'], ['「', '」'], ['《', '》'], ['(', ')'], ['[', ']']];
+const unq = s => {
+  let t = String(s || '').trim(), go = true;
+  while (go && t.length >= 2) {
+    go = false;
+    for (const [a, b] of PAIRS) {
+      if (!t.startsWith(a) || !t.endsWith(b)) continue;
+      const inner = t.slice(1, -1);
+      if ((a === '(' || a === '[') && /[()\[\]]/.test(inner)) continue;
+      t = inner.trim(); go = true; break;
+    }
+  }
+  return t;
+};
+function parse(raw) {
+  if (!String(raw || '').trim()) return { problem: 'empty' };
+  const ex = between(cleanup(raw));
+  const f = { loop: [], rep: [], sec: [], plan: [], jr: [] }; let last = null;
+  ex.text.split('\n').forEach(line => {
+    const m = line.match(KEY_RE), k = m ? KEYS[m[1].replace(/[\s.()]/g, '').replace(/^\d+/, '')] : null;
+    if (k) {
+      last = k; const v = m[2].trim();
+      if (Array.isArray(f[k])) { if (v) f[k].push(v); } else f[k] = v;
+      return;
+    }
+    if (last === 'jr') { f.jr.push(line); return; }
+    if (!line.trim()) return;
+    if (['rep', 'sec', 'plan', 'loop'].includes(last) && /^\s*[-•·]/.test(line)) { f[last].push(line.replace(/^\s*[-•·]\s*/, '')); return; }
+    if (last === 'last') f.last = (f.last || '') + ' ' + line.trim();
+  });
+  while (f.jr.length && !f.jr[f.jr.length - 1].trim()) f.jr.pop();
+  while (f.jr.length && !f.jr[0].trim()) f.jr.shift();
+  const loops = f.loop.slice(0, 8).map(s => {
+    const p = s.split(/\s*[\/|]\s*/), n = parseInt(String(p[0]).replace(/,/g, '').match(/\d+/), 10);
+    return { n: isNaN(n) ? null : n, did: String(p[1] || '').trim().slice(0, 200), end: String(p[2] || '').trim().slice(0, 200), learn: unq(p.slice(3).join(' / ')).slice(0, 160) };
+  }).filter(x => x.did || x.end || x.n != null);
+  if (!loops.length && !f.jr.length) return { problem: ex.m !== 'none' && !ex.text.trim() ? 'markers-empty' : 'no-format' };
+  const nn = parseInt(String(f.now || '').replace(/,/g, '').match(/\d+/), 10);
+  const maxLoop = Math.max(0, ...loops.map(x => x.n || 0));
+  const lst = a => a.map(unq).filter(Boolean).slice(0, 6).map(s => s.slice(0, 160));
+  return { r: {
+    name: unq(f.name).slice(0, 24), pc: unq(f.pc).slice(0, 24) || '그 사람', now: isNaN(nn) ? (maxLoop ? maxLoop + 1 : null) : Math.min(nn, 99999),
+    from: unq(f.from).slice(0, 50), to: unq(f.to).slice(0, 50), loops, reps: lst(f.rep), secs: lst(f.sec), plan: lst(f.plan),
+    hand: handKey(f.hand), jr: f.jr.join('\n').trim().slice(0, 4000), sign: unq(f.sign).slice(0, 24), last: unq(f.last).slice(0, 240) }, m: ex.m };
+}
+
+/* ---------- 예시 ---------- */
+const SAMPLE = ['*진서하는 수첩을 덮었다가, 다시 펼쳤다.*', '〔START〕', '회귀자: 진서하', '지키려는 사람: 하윤', '현재 회차: 47', '돌아가는 날: 4월 1일 아침, 벚꽃 피기 전날', '끝나는 날: 12월 31일, 자정 직전', '글씨체: 흘려 쓴',
+  '회차: 1 / 아무것도 몰랐다. 그냥 평범하게 좋아했다. / 역 앞에서 그 애가 내 손을 놓았고, 다시는 오지 않았다. / 그날 손을 더 세게 잡을걸.',
+  '회차: 3 / 12월 31일에 역 근처로 못 가게 붙잡아 두었다. / 다른 곳에서, 같은 시각에 똑같이 끝났다. / 장소가 문제가 아니었다.',
+  '회차: 19 / 처음부터 모르는 사이로 지냈다. 멀리 있으면 괜찮을 줄 알았다. / 끝은 그래도 왔고, 그 애는 마지막까지 내 이름도 몰랐다. / 멀어지는 건 답이 아니다.',
+  '회차: 46 / 처음으로 전부 말했다. 회귀도, 끝나는 날도. / 그 애가 웃으면서 믿어 줬다. 그리고 자정 직전에 끝났다. / 믿어 주는 것만으로는 부족하다.',
+  '반복: 4월 1일 아침마다 그 애는 나를 보고 "너 오늘 좀 이상하다"고 한다', '반복: 첫눈 오는 날, 그 애가 귤을 반 갈라서 큰 쪽을 준다', '반복: 모든 회차의 마지막 날, 그 애는 똑같은 노래를 흥얼거린다',
+  'PC는 모름: 그 애가 좋아하는 노래 가사를 나는 46번 끝까지 들었다', 'PC는 모름: 왼손 흉터는 다쳐서 생긴 게 아니라, 회차가 바뀔 때마다 같은 자리에 다시 생긴다',
+  '이번 계획: 첫눈 오는 날, 이번엔 내가 먼저 귤을 까서 준다', '이번 계획: 12월 31일엔 시계를 보지 않는다', '이번 계획: 끝까지 아무 말도 하지 않고, 옆에만 있는다',
+  '일지:', '47번째 4월 1일.', '오늘도 너는 나를 보자마자 이상하다고 했다. 46번 들은 말인데, 오늘도 대답을 못 했다.', '전부 말했던 지난번이 제일 아팠다. 네가 믿어 줬는데도 아무것도 바뀌지 않아서.',
+  '그래서 이번엔 아무것도 말하지 않을 거다. 대신 하나도 흘리지 않고 다 볼 거다.', '네가 웃는 순서를 나는 외우고 있다. 첫 번째는 내일 점심, 매점 앞에서.', '',
+  '이번이 마지막이었으면 좋겠다. 끝이 와도 괜찮으니까, 이번엔 네 옆에 있는 채로 끝났으면.', '서명: 47번째의 서하', '못한 말: 나는 너를 마흔일곱 번 처음 만났고, 마흔일곱 번 다 좋아했어.', '〔END〕'].join('\n');
+
+
+/* ---------- 기록 ---------- */
+let recs = load(K.recs, []); if (!Array.isArray(recs)) recs = [];
+recs = recs.filter(x => x && x.id && x.r).slice(-40);
+{ const old = load(K.plan, null); if (old && typeof old === 'object') { recs.forEach(x => { if (!x.plan && Array.isArray(old[x.id])) x.plan = old[x.id].map(Boolean); }); try { localStorage.removeItem(K.plan); } catch (e) {} save(K.recs, recs); } }
+let cur = load(K.cur, null), showSample = !recs.length;
+const sampleRec = { id: 'sample', r: parse(SAMPLE).r, plan: [true] };
+const now = () => showSample ? sampleRec : (recs.find(x => x.id === cur) || recs[recs.length - 1] || sampleRec);
+const byAt = a => a.sort((x, y) => (x.at || 0) - (y.at || 0)).slice(-40);
+const pack = x => ({ id: x.id, at: x.at || Date.now(), r: x.r, plan: (x.plan || []).map(Boolean), font: x.font || '' });
+
+/* ---------- 폰·PC 동기화 ---------- */
+const S = { col: null, live: false, dl: null, q: {} };
+function setSync(t, live) { $('sync-t').textContent = t; $('sync').classList.toggle('live', !!live); }
+function write(id, fn) { if (!S.col) return; S.q[id] = (S.q[id] || Promise.resolve()).then(fn).catch(e => { toast(e && e.code === 'quota_exceeded' ? '저장 공간이 가득 찼어요. 지난 기록을 지워 주세요.' : '동기화하지 못했어요. 이 브라우저에는 저장돼 있어요.', 3200); }); }
+async function initCaps() {
+  const use = window.claude && window.claude.use;
+  if (!use) { setSync('이 브라우저에만 저장돼요'); return; }
+  claude.use('downloads').then(d => { S.dl = d; }).catch(() => {});
+  let db = null, user = null;
+  try { [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); } catch (e) {}
+  if (!db || !user) { setSync('이 브라우저에만 저장돼요 (로그인하면 폰·PC 동기화)'); return; }
+  let uid = null; try { uid = await user.id(); } catch (e) {}
+  if (!uid) { setSync('이 브라우저에만 저장돼요'); return; }
+  try { S.col = db.collection('data/users/' + uid); } catch (e) { setSync('이 브라우저에만 저장돼요'); return; }
+  setSync('계정 기록 불러오는 중…');
+  let migrated = false, sig = '';
+  const timer = setTimeout(() => { if (!S.live) setSync('계정 저장소에 아직 연결되지 않았어요 · 이 브라우저 기록을 보여 주는 중'); }, 10000);
+  S.col.onSnapshot(snap => {
+    const remote = snap.docs.map(d => d.data()).filter(x => x && x.id && x.r).map(x => JSON.parse(JSON.stringify(x)));
+    if (snap.metadata.fromCache && !migrated) {
+      const ids = new Set(recs.map(x => x.id)); remote.forEach(x => { if (!ids.has(x.id)) recs.push(x); }); recs = byAt(recs);
+    } else {
+      clearTimeout(timer);
+      if (!migrated) {
+        migrated = true; S.live = true;
+        const ids = new Set(remote.map(x => x.id)), up = recs.filter(x => !ids.has(x.id));
+        up.forEach(x => write(x.id, () => S.col.doc(x.id).set(pack(x))));
+        recs = byAt(remote.concat(up));
+        setSync('같은 계정이면 폰·PC에서 기록이 똑같이 보여요', true);
+      } else recs = byAt(remote);
+    }
+    save(K.recs, recs);
+    const s = JSON.stringify(recs);
+    if (s === sig) return; sig = s;
+    if (recs.length && showSample && !snap.metadata.fromCache && !shownMine) { showSample = false; }
+    const c = now(); if (c.id + JSON.stringify(c) !== shownSig) show(false); else renderHist();
+  }, () => { clearTimeout(timer); S.col = null; setSync('동기화가 끊겼어요 · 이 브라우저에 저장 중'); });
+}
+let shownMine = false, shownSig = '';
+
+function renderHist() {
+  $('band').hidden = !showSample || !recs.length; $('btn-sample').hidden = showSample; $('btn-wipe').hidden = !recs.length; $('btn-del').hidden = showSample;
+  const box = $('hist');
+  if (showSample || !recs.length) { box.hidden = true; box.innerHTML = ''; return; }
+  const c = now(); box.hidden = false;
+  box.innerHTML = recs.map(h => '<button type="button" data-id="' + esc(h.id) + '" aria-pressed="' + (h === c) + '">' + esc(h.r.name || h.r.pc) + (h.r.now != null ? ' · ' + h.r.now + '회차' : '') + '</button>').join('');
+}
+$('hist').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = b.dataset.id; save(K.cur, cur); show(true); });
+
+let cntT;
+function countUp(n, anim) {
+  const el = $('cnt'); cancelAnimationFrame(cntT);
+  if (!anim || reduced()) { el.textContent = fmt(n); return; }
+  const t0 = performance.now(), dur = 2200;
+  const step = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - (1 - p) ** 3; el.textContent = fmt(Math.round(n * e)); if (p < 1) cntT = requestAnimationFrame(step); };
+  cntT = requestAnimationFrame(step);
+}
+function replay() { const cd = $('cd'); cd.classList.add('still'); void cd.offsetWidth; cd.classList.remove('still'); }
+function tally(n) {
+  const shown = Math.min(n, 200); let html = '', d = 0;
+  for (let g = 0; g < Math.ceil(shown / 5); g++) {
+    let s = '';
+    for (let j = 0; j < 5; j++) {
+      const i = g * 5 + j; if (i >= shown) break;
+      const isNow = i === shown - 1, dl = ' style="animation-delay:' + (d++ * .012).toFixed(2) + 's"';
+      s += j === 4 && !isNow ? '<s' + dl + '></s>' : '<i' + (isNow ? ' class="now"' : '') + dl + '></i>';
+    }
+    html += '<span class="g5">' + s + '</span>';
+  }
+  return { html, more: n - shown };
+}
+const REP = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7a6 6 0 1 1-.5 4" fill="none" stroke="#2f8a80" stroke-width="2" stroke-linecap="round"/><path d="M2.5 3.5 4 7.5l4-1" fill="none" stroke="#2f8a80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function show(anim) {
+  const rec = now(), r = rec.r; renderHist();
+  if (!showSample) shownMine = true;
+  shownSig = rec.id + JSON.stringify(rec);
+  const cd = $('cd'); if (anim) replay(); else cd.classList.add('still');
+  const pc = esc(r.pc);
+  $('m-kicker').textContent = showSample ? '예시 · 가상의 NPC 진서하가 PC 하윤을 위해 시간을 되돌린 기록' : (r.name ? r.name + josa(r.name, '이', '가') + ' ' : '') + r.pc + josa(r.pc, '을', '를') + ' 위해 되돌린 기록';
+  $('m-title').innerHTML = r.now != null ? pc + josa(r.pc, '을', '를') + ' 위한<br><b id="cnt">0</b>번째 회차' : '<b>' + pc + '</b>' + josa(r.pc, '을', '를') + ' 위한 회차들';
+  $('m-span').innerHTML = (r.from || r.to) ? (r.from ? '<span>' + esc(r.from) + '</span>' : '') + '<i>에서</i>' + (r.to ? '<span>' + esc(r.to) + '</span>' : '<span>…</span>') + '<i>까지, 매번</i>' : '';
+  if (r.now != null) countUp(r.now, anim);
+
+  $('s-tally').hidden = r.now == null || r.now < 2;
+  if (r.now != null) { const t = tally(r.now); $('tally').innerHTML = t.html; $('tnote').innerHTML = '끝난 회차 <b>' + fmt(r.now - 1) + '</b>번 · 지금은 <b>' + fmt(r.now) + '</b>번째' + (t.more > 0 ? ' · 눈금은 200까지만, 그 위로 ' + fmt(t.more) + '번 더' : ''); }
+
+  const ps = rec.plan || [];
+  const loopHtml = r.loops.map((x, i) => '<li class="lp" style="animation-delay:' + (i * .08).toFixed(2) + 's"><div class="no"><b>' + (x.n != null ? fmt(x.n) : '?') + '</b><small>회차</small><em>✕ 끝</em></div><div>' + (x.did ? '<p class="did">' + esc(x.did) + '</p>' : '') + (x.end ? '<p class="end"><span>' + esc(x.end) + '</span></p>' : '') + (x.learn ? '<p class="ls">' + esc(x.learn) + '</p>' : '') + '</div></li>').join('');
+  const curHtml = (r.now != null || r.plan.length) ? '<li class="lp cur" style="animation-delay:' + (r.loops.length * .08).toFixed(2) + 's"><div class="no"><b>' + (r.now != null ? fmt(r.now) : '?') + '</b><small>회차</small><em>진행 중</em></div><div>' + (r.plan.length ? '<ul class="plan">' + r.plan.map((p, i) => '<li><button type="button" data-i="' + i + '" aria-pressed="' + !!ps[i] + '" aria-label="해낸 일로 표시"></button><span>' + esc(p) + '</span></li>').join('') + '</ul>' : '<p class="did">이번 회차는 아직 진행 중</p>') + '</div></li>' : '';
+  $('s-loops').hidden = !loopHtml && !curHtml;
+  $('loops').innerHTML = loopHtml + curHtml;
+
+  $('s-reps').hidden = !r.reps.length; $('s-secs').hidden = !r.secs.length; $('s-two').hidden = !r.reps.length && !r.secs.length;
+  $('reps').innerHTML = r.reps.map(s => '<li>' + REP + '<span>' + esc(s) + '</span></li>').join('');
+  $('secs').innerHTML = r.secs.map(s => '<button type="button" class="sct" aria-pressed="false"><span>' + esc(s) + '</span><em class="ui">눌러서 보기</em></button>').join('');
+
+  $('s-page').hidden = !r.jr;
+  const lines = r.jr.split('\n');
+  $('page').innerHTML = '<div class="dt">' + esc(r.now != null ? fmt(r.now) + '회차' : '이번 회차') + (r.from ? ' · ' + esc(r.from) : '') + '</div>' + lines.map((l, i) => l.trim() ? '<p class="ln" style="animation-delay:' + (.3 + i * .12).toFixed(2) + 's">' + esc(l) + '</p>' : '<p>&nbsp;</p>').join('') + (r.sign ? '<p class="sign ln" style="animation-delay:' + (.3 + lines.length * .12).toFixed(2) + 's">' + esc(r.sign) + '</p>' : '');
+  $('after').hidden = !r.last; $('after-q').textContent = r.last || ''; $('after-s').textContent = r.sign ? '— ' + r.sign : '';
+  $('btn-again').hidden = r.now == null;
+  applyHand(rec);
+  fit();
+}
+
+
+function applyHand(rec) {
+  const auto = rec.r.hand || '', eff = handOf(rec.font || auto || 'pen'), cd = $('cd');
+  cd.style.setProperty('--hf', eff.ff); cd.style.setProperty('--hs', eff.js + 'px'); cd.style.setProperty('--hl', eff.ls + 'px');
+  const ah = auto ? handOf(auto) : null;
+  $('hands').innerHTML = '<p>손글씨 <span>· 캐릭터가 고른 글씨: ' + esc(ah ? ah.ko : '없음(흘려 쓴)') + '</span></p><button type="button" class="auto" data-k="" aria-pressed="' + !rec.font + '" title="캐릭터가 고른 글씨체로">자동</button>' +
+    HANDS.map(h => '<button type="button" data-k="' + h.k + '" aria-pressed="' + (rec.font === h.k) + '" title="' + esc(h.ko) + '" style="font-family:' + esc(h.ff) + '">' + esc(h.sh) + '</button>').join('');
+}
+$('hands').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const rec = now(); rec.font = b.dataset.k || ''; applyHand(rec);
+  if (rec === sampleRec) return;
+  save(K.recs, recs); shownSig = rec.id + JSON.stringify(rec);
+  write(rec.id, () => S.col.doc(rec.id).update({ font: rec.font }));
+});
+
+/* ---------- 고정 크기: 좁은 화면에선 통째로 축소 ---------- */
+let zoomed = false;
+function fit() {
+  const fitEl = $('fit'), cd = $('cd'), w = fitEl.parentElement.clientWidth, s0 = Math.min(1, w / 760), s = zoomed ? 1 : s0;
+  $('btn-zoom').hidden = s0 >= 1;
+  cd.style.transform = s < 1 ? 'scale(' + s + ')' : '';
+  fitEl.classList.toggle('zoom', zoomed && s0 < 1);
+  fitEl.style.width = zoomed && s0 < 1 ? '100%' : 760 * s + 'px';
+  fitEl.style.height = zoomed && s0 < 1 ? 'auto' : cd.offsetHeight * s + 'px';
+}
+$('btn-zoom').addEventListener('click', function () { zoomed = !zoomed; this.textContent = zoomed ? '화면에 맞추기' : '크게 보기'; fit(); });
+const fitRO = new ResizeObserver(() => fit()); fitRO.observe($('fit').parentElement); fitRO.observe($('cd'));
+
+$('btn-again').addEventListener('click', () => { const r = now().r; replay(); countUp(r.now || 0, true); });
+$('loops').addEventListener('click', e => {
+  const b = e.target.closest('.plan button'); if (!b) return;
+  const rec = now(), i = +b.dataset.i, on = b.getAttribute('aria-pressed') !== 'true';
+  b.setAttribute('aria-pressed', on);
+  const a = (rec.plan || []).slice(); a[i] = on; for (let k = 0; k < a.length; k++) a[k] = !!a[k]; rec.plan = a;
+  if (rec === sampleRec) return;
+  save(K.recs, recs); shownSig = rec.id + JSON.stringify(rec);
+  write(rec.id, () => S.col.doc(rec.id).update({ plan: a }));
+});
+$('secs').addEventListener('click', e => { const b = e.target.closest('.sct'); if (!b) return; const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+
+/* ---------- 변환 ---------- */
+function notify(lines, retry, ok) {
+  const n = $('notice'); n.className = 'notice' + (ok ? ' ok' : ''); n.innerHTML = lines.map(s => '<p>' + esc(s) + '</p>').join('');
+  if (retry) {
+    n.insertAdjacentHTML('beforeend', '<p>아래 OOC를 다시 보내 보세요. 형식을 더 엄격하게 요청해요.</p><textarea id="retry-box" rows="3" readonly aria-label="다시 보낼 OOC"></textarea><div class="acts"><button type="button" class="btn sm main" id="btn-retry"><span class="lbl">다시 보낼 OOC 복사</span></button></div>');
+    $('retry-box').value = buildRetry(opts);
+    $('btn-retry').addEventListener('click', function () { copy($('retry-box').value, this, $('retry-box')); });
+  }
+  n.hidden = false;
+}
+$('btn-go').addEventListener('click', () => {
+  const res = parse($('paste').value);
+  if (!res.r) {
+    const M = { empty: ['붙여넣은 내용이 없어요.', '캐릭터가 보낸 답을 복사해서 위 칸에 붙여넣어 주세요.'],
+      'markers-empty': ['〔START〕와 〔END〕 사이가 비어 있어요.', '답이 중간에 잘린 것 같아요.'],
+      'no-format': ['회차 기록이나 일지를 찾지 못했어요.', '캐릭터가 OOC 대신 롤플레이로 답한 것 같아요.'] };
+    notify(M[res.problem], res.problem !== 'empty'); return;
+  }
+  const rec = { id: 'r' + Date.now().toString(36), at: Date.now(), r: res.r, plan: [] };
+  recs.push(rec); recs = byAt(recs); save(K.recs, recs); cur = rec.id; save(K.cur, cur); showSample = false;
+  write(rec.id, () => S.col.doc(rec.id).set(pack(rec)));
+  const r = res.r, msg = [(r.now != null ? r.now + '번째 회차까지 되감았어요' : '시간을 되감았어요') + ' · 회차 기록 ' + r.loops.length + '개' + (r.jr ? ' · 일지 1장' : '')];
+  if (!r.jr) msg.push('답에 일지가 없었어요.');
+  if (res.m === 'start') msg.push('〔END〕가 없어서 답 끝까지 읽었어요.');
+  notify(msg, false, true); show(true);
+  if (matchMedia('(max-width:880px)').matches) $('fit').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('paste').addEventListener('input', () => save(K.paste, $('paste').value));
+$('btn-clear').addEventListener('click', () => { $('paste').value = ''; save(K.paste, ''); $('notice').hidden = true; $('paste').focus(); });
+$('btn-sample').addEventListener('click', () => { showSample = true; show(true); });
+$('btn-mine').addEventListener('click', () => { showSample = false; show(true); });
+function armed(btn, label, ask, fn) {
+  if (btn.dataset.armed !== '1') { btn.dataset.armed = '1'; btn.textContent = ask; setTimeout(() => { btn.dataset.armed = ''; btn.textContent = label; }, 3000); return; }
+  btn.dataset.armed = ''; btn.textContent = label; fn();
+}
+$('btn-del').addEventListener('click', function () {
+  armed(this, '이 기록 지우기', '정말 지울까요?', () => {
+    const c = now(); recs = recs.filter(x => x !== c); save(K.recs, recs); cur = recs.length ? recs[recs.length - 1].id : null; save(K.cur, cur);
+    write(c.id, () => S.col.doc(c.id).delete());
+    if (!recs.length) showSample = true; toast('기록을 지웠어요'); show(true);
+  });
+});
+$('btn-wipe').addEventListener('click', function () {
+  armed(this, '모두 지우기', '정말 모두 지울까요?', () => {
+    recs.forEach(x => write(x.id, () => S.col.doc(x.id).delete()));
+    recs = []; cur = null; save(K.recs, recs); save(K.cur, null); showSample = true; $('notice').hidden = true; toast('모두 지웠어요'); show(true);
+  });
+});
+['o-why', 'o-count', 'o-loops', 'o-mood', 'o-len'].forEach(id => $(id).addEventListener('change', readOpts));
+
+/* ---------- PNG 저장 ---------- */
+let h2cP = null, pngBlob = null, pngUrl = '';
+function loadH2C() {
+  if (window.html2canvas) return Promise.resolve();
+  if (!h2cP) h2cP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; s.onload = res; s.onerror = () => { h2cP = null; rej(new Error('load')); }; document.head.appendChild(s); });
+  return h2cP;
+}
+async function makePng() {
+  await loadH2C(); try { await document.fonts.ready; } catch (e) {}
+  const r = now().r;
+  const canvas = await window.html2canvas($('cd'), { scale: 3, backgroundColor: null, logging: false, windowWidth: 1280, useCORS: true,
+    onclone: doc => {
+      doc.documentElement.classList.add('snap');
+      const c = doc.getElementById('cd'); c.style.transform = 'none'; c.style.boxShadow = 'none';
+      const f = doc.getElementById('fit'); f.style.width = '760px'; f.style.height = 'auto'; f.style.overflow = 'visible';
+      const n = doc.getElementById('cnt'); if (n && r.now != null) n.textContent = fmt(r.now);
+      const lv = document.querySelectorAll('#secs .sct'), cl = doc.querySelectorAll('#secs .sct');
+      lv.forEach((b, i) => { if (b.classList.contains('on') || !cl[i]) return; const sp = b.querySelector('span'), w = sp.offsetWidth, h = sp.offsetHeight, img = doc.createElement('img'); img.src = blurImg(sp); img.style.cssText = 'display:block;width:' + w + 'px;height:' + h + 'px'; cl[i].querySelector('span').replaceWith(img); });
+    } });
+  return new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
+}
+function blurImg(el) {
+  const w = el.offsetWidth, h = el.offsetHeight, cs = getComputedStyle(el), k = 3, c = document.createElement('canvas');
+  c.width = Math.max(1, w * k); c.height = Math.max(1, h * k);
+  const x = c.getContext('2d'); x.scale(k, k); x.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; x.textBaseline = 'middle';
+  const lh = parseFloat(cs.lineHeight) || 23, lines = [];
+  let line = '';
+  el.textContent.split(/(\s+)/).forEach(wd => {
+    const t = line + wd;
+    if (x.measureText(t).width <= w || !line.trim()) { line = t; return; }
+    lines.push(line.trim()); line = wd.trim();
+  });
+  if (line.trim()) lines.push(line.trim());
+  x.fillStyle = 'rgba(31,38,37,0.075)';
+  const offs = [[0, 0]];
+  for (let a = 0; a < 16; a++) for (const rr of [1.6, 3.2]) offs.push([Math.cos(a * Math.PI / 8) * rr, Math.sin(a * Math.PI / 8) * rr]);
+  offs.forEach(([dx, dy]) => lines.forEach((t, i) => x.fillText(t, dx, i * lh + lh / 2 + dy)));
+  return c.toDataURL('image/png');
+}
+const fname = () => { const r = now().r; return ('회귀일지_' + (r.name || r.pc || '기록') + (r.now != null ? '_' + r.now + '회차' : '') + '.png').replace(/[\\/:*?"<>|\s]+/g, '_'); };
+async function saveBlob(btn) {
+  if (!S.dl) return false;
+  try { await S.dl.save({ filename: fname(), data: pngBlob }); toast('PNG를 저장했어요'); return true; }
+  catch (e) {
+    const c = e && e.code;
+    if (c === 'declined') { toast('저장을 취소했어요'); return true; }
+    if (c === 'rate_limited') { toast('잠시 뒤에 다시 눌러 주세요'); return true; }
+    if (c === 'host_unavailable') toast('이 앱에서는 파일 저장이 안 돼요. 이미지를 길게 눌러 저장해 주세요.', 4000);
+    S.dl = c === 'host_unavailable' || c === 'unavailable' || c === 'not_granted' ? null : S.dl;
+    return false;
+  }
+}
+$('btn-png').addEventListener('click', async function () {
+  const btn = this, l = btn.querySelector('.lbl'); btn.disabled = true; l.textContent = '이미지 만드는 중…';
+  try {
+    pngBlob = await makePng();
+    if (pngUrl) URL.revokeObjectURL(pngUrl); pngUrl = URL.createObjectURL(pngBlob);
+    $('dlg-img').src = pngUrl; $('dlg-save').hidden = !S.dl; $('dlg-dl').hidden = !!S.dl; if (!S.dl) { $('dlg-dl').href = pngUrl; $('dlg-dl').download = fname(); }
+    $('dlg-note').textContent = S.dl ? '저장 버튼이 안 되면 이미지를 길게 눌러(PC는 우클릭) 저장해 주세요.' : '저장이 안 되면 이미지를 길게 눌러(PC는 우클릭) 저장해 주세요.';
+    $('dlg').hidden = false; $('dlg-save').hidden ? $('dlg-x').focus() : $('dlg-save').focus();
+  } catch (e) { toast('이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.', 3200); }
+  btn.disabled = false; l.textContent = 'PNG로 저장';
+});
+$('dlg-save').addEventListener('click', async () => { const ok = await saveBlob(); if (!ok) { $('dlg-save').hidden = true; $('dlg-note').textContent = '이미지를 길게 눌러(PC는 우클릭) 저장해 주세요.'; } });
+const closeDlg = () => { $('dlg').hidden = true; $('btn-png').focus(); };
+$('dlg-x').addEventListener('click', closeDlg);
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) closeDlg(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dlg').hidden) closeDlg(); });
+
+/* ---------- 복사 ---------- */
+let tT;
+function toast(m, ms) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), ms || 2000); }
+function copy(text, btn, box) {
+  const done = () => { toast('복사됐어요'); if (btn) { const l = btn.querySelector('.lbl') || btn, o = l.textContent; l.textContent = '복사됨'; setTimeout(() => { l.textContent = o; }, 1600); } };
+  const fail = () => {
+    try { const ta = box || document.createElement('textarea'); if (!box) { ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(ta); }
+      const det = ta.closest && ta.closest('details'); if (det) det.open = true;
+      ta.focus({ preventScroll: true }); ta.select(); const ok = document.execCommand && document.execCommand('copy'); if (!box) ta.remove(); if (ok) { done(); return; } } catch (e) {}
+    toast('자동 복사가 막혀 있어요. 글자를 길게 눌러 직접 복사해 주세요.', 4000);
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fail); else fail();
+}
+$('btn-copy').addEventListener('click', function () { copy($('ooc-box').value, this, $('ooc-box')); });
+$('btn-cpj').addEventListener('click', function () { const r = now().r; copy(r.jr + (r.sign ? '\n\n— ' + r.sign : ''), this); });
+$('btn-cpa').addEventListener('click', function () {
+  const r = now().r;
+  const t = [r.pc + josa(r.pc, '을', '를') + ' 위한 ' + (r.now != null ? r.now + '번째 회차' : '회차들') + (r.name ? ' — ' + r.name : ''), [r.from, r.to].filter(Boolean).join(' → '), '', '[회차 기록]']
+    .concat(r.loops.map(x => '· ' + (x.n != null ? x.n + '회차' : '?회차') + (x.did ? ' — 바꾼 것: ' + x.did : '') + (x.end ? ' / 끝: ' + x.end : '') + (x.learn ? ' / ' + x.learn : '')),
+      r.plan.length ? ['', '[이번 회차 계획]'].concat(r.plan.map(p => '· ' + p)) : [], ['', '[매번 똑같은 것]'], r.reps.map(s => '· ' + s), ['', '[그 사람은 모르는 것]'], r.secs.map(s => '· ' + s),
+      ['', '[일지 마지막 장]', r.jr, r.sign ? '— ' + r.sign : ''], r.last ? ['', '[하지 못한 말]', r.last] : []);
+  copy(t.join('\n').trim(), this);
+});
+
+/* ---------- 시작 ---------- */
+$('o-why').value = opts.why || ''; $('o-count').value = opts.count || ''; $('o-loops').value = opts.loops || '4'; $('o-mood').value = opts.mood || ''; $('o-len').value = opts.len || 'mid';
+renderOOC();
+$('paste').value = load(K.paste, '') || '';
+show(true);
+initCaps();
+}
+</script>
+</body>
+</html>
